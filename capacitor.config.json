@@ -1,0 +1,6 @@
+{
+  "appId": "com.pirawich.cubetracker",
+  "appName": "Cube Tracker",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

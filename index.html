@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101419">
+<title>Cube Tracker — Dark Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#101419;--panel:#1b242a;--panel2:#222d33;--line:#344149;--muted:#9aa9af;--green:#79e6a8;--green2:#214b38;--white:#f3f7f5;--amber:#e6b75c;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#20372e 0,transparent 34%),var(--bg);color:var(--white);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:850px;margin:auto;padding:20px 15px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:13px;background:#263d32;display:grid;place-items:center;font-size:24px}.brand h1{font-size:19px;margin:0;letter-spacing:1px}.sub,.muted{color:var(--muted);font-size:12px}.pill{border:1px solid #397b59;color:var(--green);padding:5px 10px;border-radius:99px;font-size:11px}
+.panel{background:linear-gradient(145deg,#1c252b,#171f24);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #0002}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionhead h2{font-size:15px;margin:0}.label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.puzzle{border:1px solid transparent;border-radius:12px;background:var(--panel2);color:#d7e0e2;padding:12px 7px;cursor:pointer;font-weight:650}.puzzle.active{background:var(--green2);border-color:#5fc58b;color:#a4f4c4}.puzzle small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.scramble{font-size:clamp(17px,3.4vw,23px);line-height:1.7;text-align:center;letter-spacing:.3px;padding:18px 10px;background:#11191e;border:1px solid #2d3a40;border-radius:13px;min-height:100px;display:grid;place-items:center;overflow-wrap:anywhere}
+button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:#102018}.secondary{background:#2a353b;color:#e5eeee;border:1px solid #405057}.full{width:100%;margin-top:10px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.input{width:100%;background:#11191e;color:white;border:1px solid #46545b;border-radius:10px;padding:13px;font-size:18px;outline:none}.input:focus{border-color:var(--green)}.penalties{display:flex;gap:8px;margin-top:9px}.penalties button{flex:1;background:#2a353b;color:#bdc9cc}.penalties button.selected{background:#24523d;color:#a6f3c5;border:1px solid #5fc58b}.penalties button[data-v="+2"].selected{background:#5b4928;color:#ffdc8c;border-color:#b58a3c}.penalties button[data-v="DNF"].selected{background:#5b3034;color:#ff9da2;border-color:#a9535a}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:var(--panel2);border-radius:12px;padding:12px}.stat b{display:block;color:var(--green);font-size:20px;margin-top:4px}.stat span{font-size:10px;color:var(--muted)}
+.history{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;background:var(--panel2);border-radius:10px;margin-top:7px}.history .time{font-weight:800;color:var(--green);font-size:17px;white-space:nowrap}.history small{display:block;color:var(--muted);font-size:10px;max-width:480px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:25px 10px}.notice{font-size:11px;line-height:1.6;color:#aebbc0}.tabs{display:flex;gap:8px}.tabs button{background:#253037;color:#c5d0d3;padding:8px 12px;font-size:12px}.tabs button.active{background:#28523e;color:#a5f1c2}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:14px 11px 35px}.panel{padding:13px}.top{margin-bottom:12px}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand"><div class="logo">▦</div><div><h1>CUBE TRACKER</h1><div class="sub">DARK PRO · SPEEDCUBING LOG</div></div></div><span class="pill">OFFLINE READY</span></header>
+<section class="panel">
+ <div class="sectionhead"><h2>เลือกประเภท Puzzle</h2><span class="label">11 EVENTS</span></div><div class="grid" id="puzzles"></div>
+</section>
+<section class="panel">
+ <div class="sectionhead"><h2>SCRAMBLE</h2><span class="pill" id="eventTag">3×3×3</span></div>
+ <div class="scramble" id="scramble">กำลังสร้าง Scramble…</div>
+ <div class="row"><button class="secondary full" id="copy">คัดลอก</button><button class="primary full" id="next">สุ่ม Scramble ใหม่ ↻</button></div>
+ <p class="notice" id="scrambleNote">Scramble สำหรับฝึกซ้อม</p>
+</section>
+<section class="panel">
+ <div class="sectionhead"><h2>บันทึกเวลา</h2><span class="label">MANUAL ENTRY</span></div>
+ <label class="label" for="time">เวลาจากเครื่องจับเวลา (เช่น 58.42 หรือ 1:02.35)</label>
+ <input class="input" id="time" inputmode="decimal" autocomplete="off" placeholder="00:00.00" style="margin-top:7px">
+ <div class="penalties"><button class="selected" data-v="OK">OK</button><button data-v="+2">+2</button><button data-v="DNF">DNF</button></div>
+ <button class="primary full" id="save">บันทึก Solve</button>
+ <p class="notice">กรอกเวลาเป็นวินาที หรือ นาที:วินาที เช่น 1:02.35 · +2 จะเพิ่ม 2 วินาที · DNF จะนับเป็น DNF</p>
+</section>
+<section class="panel">
+ <div class="sectionhead"><h2>สถิติ <span id="statEvent">3×3×3</span></h2><span class="label" id="count">0 SOLVES</span></div>
+ <div class="stats">
+  <div class="stat"><span>BEST</span><b id="best">—</b></div>
+  <div class="stat"><span>WORST</span><b id="worst">—</b></div>
+  <div class="stat"><span>AO5</span><b id="ao5">—</b></div>
+  <div class="stat"><span>AO12</span><b id="ao12">—</b></div>
+ </div>
+ <div class="sectionhead" style="margin-top:18px"><h2>ประวัติการเล่น</h2><div class="actions"><button class="secondary" id="export">Export CSV</button><button class="secondary" id="clear">ล้างรายการ</button></div></div>
+ <div id="history"></div>
+</section>
+<p class="notice">ข้อมูลถูกเก็บไว้ในเบราว์เซอร์ของอุปกรณ์นี้ (Local Storage) · ส่งออก CSV เพื่อสำรองข้อมูล · Scramble ในรุ่นทดลองนี้เป็นชุดฝึกซ้อม ไม่ได้รับรองว่าเป็น WCA random-state scramble อย่างเป็นทางการ</p>
+</main>
+<script>
+const events=[
+ ["3×3×3","333"],["2×2×2","222"],["4×4×4","444"],["5×5×5","555"],["6×6×6","666"],["7×7×7","777"],
+ ["Pyraminx","PYRA"],["Megaminx","MEGA"],["Skewb","SKEWB"],["Square-1","SQ1"],["Clock","CLOCK"]
+];
+let event=localStorage.getItem("ct_event")||"3×3×3", penalty="OK", scramble="";
+let records=JSON.parse(localStorage.getItem("ct_records")||"[]");
+const $=id=>document.getElementById(id);
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function gen333(n=20,wide=false){let faces=wide?["R","L","U","D","F","B","Rw","Lw","Uw","Dw","Fw","Bw"]:["R","L","U","D","F","B"],s=[],prev="";while(s.length<n){let f=rand(faces);if(f===prev)continue;prev=f;s.push(f+rand(["","'","2"]))}return s.join(" ")}
+function generate(e){
+ if(e==="3×3×3")return gen333(20);
+ if(e==="2×2×2")return gen333(11);
+ if(["4×4×4","5×5×5","6×6×6","7×7×7"].includes(e)){let k=Number(e[0]),faces=["R","L","U","D","F","B"],s=[],prev="";while(s.length<Math.max(40,k*10)){let f=rand(faces);if(f===prev)continue;prev=f;let wide=Math.random()<.55?`${Math.min(k-1,Math.floor(Math.random()*(k-1))+2)}${f}w`:f;s.push(wide+rand(["","'","2"]))}return s.join(" ")}
+ if(e==="Pyraminx"){let a=["U","L","R","B"],s=[],p="";while(s.length<11){let f=rand(a);if(f!==p){s.push(f+rand(["","'"]));p=f}}return s.join(" ")+(Math.random()<.5?" u":" U")}
+ if(e==="Skewb"){let a=["R","L","U","B"],s=[],p="";while(s.length<11){let f=rand(a);if(f!==p){s.push(f+rand(["","'"]));p=f}}return s.join(" ")}
+ if(e==="Megaminx"){return Array.from({length:7},()=>Array.from({length:10},(_,i)=>i%2?rand(["R++","R--"]):rand(["D++","D--"])).concat(["U","U'"]).join(" ")).join(" / ")}
+ if(e==="Square-1"){return Array.from({length:12},()=>`(${Math.floor(Math.random()*12)-5},${Math.floor(Math.random()*12)-5}) /`).join(" ")}
+ if(e==="Clock"){let p=["UR","DR","DL","UL","U","R","D","L","ALL"];return p.map(x=>x+rand(["1+","2+","3+","4+","1-","2-","3-","4-"])).join(" ")+" y2 "+p.slice(0,4).map(x=>x+rand(["1+","2+","3-","4-"])).join(" ")}
+ return gen333();
+}
+function newScramble(){scramble=generate(event);$("scramble").textContent=scramble;$("eventTag").textContent=event;$("scrambleNote").textContent=event==="3×3×3"||event==="2×2×2"?"ชุดฝึกซ้อมแบบสุ่มการเคลื่อนไหว":"ชุดฝึกซ้อมแบบสุ่ม · ตรวจสอบ notation ก่อนใช้งาน";}
+function renderPuzzles(){$("puzzles").innerHTML=events.map(([name,short])=>`<button class="puzzle ${event===name?"active":""}" data-event="${name}">${name}<small>${short}</small></button>`).join("");document.querySelectorAll("[data-event]").forEach(b=>b.onclick=()=>{event=b.dataset.event;localStorage.setItem("ct_event",event);renderPuzzles();newScramble();renderStats()})}
+function parseTime(v){v=v.trim();if(!v)return NaN;if(v.includes(":")){let p=v.split(":");if(p.length!==2)return NaN;return Number(p[0])*60+Number(p[1])}return Number(v)}
+function fmt(n){if(!Number.isFinite(n))return "DNF";let m=Math.floor(n/60),s=(n%60).toFixed(2).padStart(5,"0");return m?`${m}:${s}`:s}
+function result(r){return r.penalty==="DNF"?Infinity:r.seconds+(r.penalty==="+2"?2:0)}
+function averageOf(list){if(list.length<5)return null;let vals=list.slice(0,5).map(result).sort((a,b)=>a-b);vals.shift();vals.pop();let sum=vals.reduce((a,b)=>a+b,0);return Number.isFinite(sum)?sum/3:null}
+function avg12(list){if(list.length<12)return null;let vals=list.slice(0,12).map(result).sort((a,b)=>a-b);vals.shift();vals.pop();let sum=vals.reduce((a,b)=>a+b,0);return Number.isFinite(sum)?sum/10:null}
+function renderStats(){
+ let list=records.filter(r=>r.event===event),valid=list.map(result).filter(Number.isFinite);
+ $("statEvent").textContent=event;$("count").textContent=list.length+" SOLVES";
+ $("best").textContent=valid.length?fmt(Math.min(...valid)):"—";$("worst").textContent=list.length?fmt(Math.max(...list.map(result))):"—";
+ $("ao5").textContent=list.length>=5?fmt(averageOf(list)):"—";$("ao12").textContent=list.length>=12?fmt(avg12(list)):"—";
+ $("history").innerHTML=list.length?list.map((r,i)=>`<div class="history"><div><b>#${list.length-i}</b><small>${r.scramble}</small><small>${new Date(r.date).toLocaleString("th-TH")}</small></div><div class="time">${r.penalty==="DNF"?"DNF":fmt(result(r))}${r.penalty==="+2"?' <small>+2</small>':""}</div></div>`).join(""):'<div class="empty">ยังไม่มีประวัติการเล่น<br>บันทึก Solve แรกของคุณได้เลย</div>';
+}
+document.querySelectorAll(".penalties button").forEach(b=>b.onclick=()=>{penalty=b.dataset.v;document.querySelectorAll(".penalties button").forEach(x=>x.classList.toggle("selected",x===b))});
+$("next").onclick=()=>{newScramble();$("time").value=""};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(scramble);$("copy").textContent="คัดลอกแล้ว ✓";setTimeout(()=>$("copy").textContent="คัดลอก",1200)}catch(e){$("copy").textContent="คัดลอกไม่ได้"}};
+$("save").onclick=()=>{let raw=$("time").value,seconds=parseTime(raw);if(penalty!=="DNF"&&(!Number.isFinite(seconds)||seconds<0)){alert("กรุณากรอกเวลาให้ถูกต้อง เช่น 58.42 หรือ 1:02.35");return}records.unshift({event,seconds,penalty,scramble,date:new Date().toISOString()});localStorage.setItem("ct_records",JSON.stringify(records));$("time").value="";penalty="OK";document.querySelectorAll(".penalties button").forEach(b=>b.classList.toggle("selected",b.dataset.v==="OK"));newScramble();renderStats()};
+$("clear").onclick=()=>{if(confirm("ลบประวัติทั้งหมดของ "+event+" หรือไม่?")){records=records.filter(r=>r.event!==event);localStorage.setItem("ct_records",JSON.stringify(records));renderStats()}};
+$("export").onclick=()=>{let list=records.filter(r=>r.event===event);let csv="Puzzle,Time,Penalty,Scramble,Date\n"+list.map(r=>[r.event,r.seconds,r.penalty,r.scramble,r.date].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cube-tracker-"+event.replaceAll("×","x")+".csv";a.click();URL.revokeObjectURL(a.href)};
+renderPuzzles();newScramble();renderStats();
+</script></body></html>
